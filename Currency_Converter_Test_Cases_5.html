@@ -1,0 +1,166 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Currency Conversion Project</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            background: linear-gradient(120deg, #141e30, #243b55);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+        .box {
+            background: white;
+            padding: 30px;
+            width: 350px;
+            border-radius: 15px;
+            text-align: center;
+        }
+
+        h2 {
+            color: #243b55;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            box-sizing: border-box;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            margin-top: 10px;
+            background: #243b55;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #141e30;
+        }
+
+        #result {
+            margin-top: 20px;
+            padding: 15px;
+            background: #e8f0fe;
+            color: #243b55;
+            border-radius: 6px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="box">
+
+    <h2>💱 Currency Converter</h2>
+
+    <input type="number" id="amount"
+           placeholder="Enter Amount" min="0.01">
+
+    <select id="from">
+        <option value="INR">INR - Indian Rupee</option>
+        <option value="USD">USD - US Dollar</option>
+        <option value="EUR">EUR - Euro</option>
+        <option value="GBP">GBP - British Pound</option>
+        <option value="JPY">JPY - Japanese Yen</option>
+    </select>
+
+    <button onclick="swap()">⇅ Swap Currency</button>
+
+    <select id="to">
+        <option value="USD">USD - US Dollar</option>
+        <option value="INR">INR - Indian Rupee</option>
+        <option value="EUR">EUR - Euro</option>
+        <option value="GBP">GBP - British Pound</option>
+        <option value="JPY">JPY - Japanese Yen</option>
+    </select>
+
+    <button onclick="convert()">Convert Currency</button>
+
+    <button onclick="reset()">Reset</button>
+
+    <div id="result">Result will appear here</div>
+
+</div>
+
+<script>
+
+async function convert() {
+
+    let amount = Number(document.getElementById("amount").value);
+    let from = document.getElementById("from").value;
+    let to = document.getElementById("to").value;
+
+    let result = document.getElementById("result");
+
+    if (!Number.isFinite(amount) || amount <= 0) {
+        result.innerHTML = "Please enter a valid amount!";
+        return;
+    }
+
+    if (from == to) {
+        result.innerHTML = amount + " " + to;
+        return;
+    }
+
+    result.innerHTML = "Please wait...";
+
+    try {
+        let url = `https://api.frankfurter.app/latest?amount=${amount}&from=${from}&to=${to}`;
+
+        let response = await fetch(url);
+
+        if (!response.ok) {
+            throw new Error("Conversion failed");
+        }
+
+        let data = await response.json();
+
+        let converted = data.rates[to];
+
+        result.innerHTML =
+            amount + " " + from + " = " +
+            converted.toFixed(2) + " " + to;
+
+    } catch (error) {
+        result.innerHTML = "Unable to convert. Try again!";
+    }
+}
+
+function swap() {
+
+    let from = document.getElementById("from");
+    let to = document.getElementById("to");
+
+    let temp = from.value;
+    from.value = to.value;
+    to.value = temp;
+}
+
+function reset() {
+
+    document.getElementById("amount").value = "";
+    document.getElementById("from").value = "INR";
+    document.getElementById("to").value = "USD";
+    document.getElementById("result").innerHTML =
+        "Result will appear here";
+}
+
+</script>
+
+</body>
+</html>
